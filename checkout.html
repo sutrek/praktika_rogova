@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа - Уютный Дом</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand text-warning fw-bold fs-3" href="index.html">Уютный Дом</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="index.html">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="catalog.html">Каталог</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="about.html">О нас</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="contacts.html">Контакты</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="user-element" style="display: none;">
+                        <span class="navbar-text me-3 user-name"></span>
+                        <button class="btn btn-outline-warning me-2" onclick="authService.logout()">Выйти</button>
+                        <button class="btn btn-outline-warning position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                            <i class="bi bi-cart"></i>
+                            <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-4">Оформление заказа</h2>
+                
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">Данные для доставки</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkoutForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Имя *</label>
+                                    <input type="text" class="form-control" id="firstName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Фамилия *</label>
+                                    <input type="text" class="form-control" id="lastName" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Телефон *</label>
+                                <input type="tel" class="form-control" id="phone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Адрес доставки *</label>
+                                <textarea class="form-control" id="address" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Комментарий к заказу</label>
+                                <textarea class="form-control" id="comment" rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">Способ оплаты</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="cash" value="cash" checked>
+                            <label class="form-check-label" for="cash">
+                                Наличными при получении
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="card" value="card">
+                            <label class="form-check-label" for="card">
+                                Банковской картой онлайн
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="installment" value="installment">
+                            <label class="form-check-label" for="installment">
+                                Рассрочка на 6 месяцев
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 100px;">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Ваш заказ</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="checkoutItems">
+                            <!-- Товары будут здесь -->
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Стоимость товаров:</span>
+                            <span id="subtotal">0 ₽</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Доставка:</span>
+                            <span id="deliveryCost">0 ₽</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Итого:</strong>
+                            <strong id="totalPrice">0 ₽</strong>
+                        </div>
+                        <button class="btn btn-warning w-100 btn-lg" onclick="processOrder()">
+                            Оформить заказ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Оффканвас корзины -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Корзина</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div id="cartContent"></div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+        // Проверяем авторизацию
+        if (!authService.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Заполняем данные пользователя
+        const user = authService.currentUser;
+        document.getElementById('firstName').value = user.name.split(' ')[0] || '';
+        document.getElementById('email').value = user.email;
+
+        // Обновляем отображение корзины
+        function updateCheckoutItems() {
+            const items = cartService.getItems();
+            const checkoutItems = document.getElementById('checkoutItems');
+            const subtotal = document.getElementById('subtotal');
+            const totalPrice = document.getElementById('totalPrice');
+            
+            if (items.length === 0) {
+                checkoutItems.innerHTML = '<p class="text-muted">Корзина пуста</p>';
+                subtotal.textContent = '0 ₽';
+                totalPrice.textContent = '0 ₽';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            
+            items.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                html += `
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <img src="${item.image}" alt="${item.name}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0">${item.name}</h6>
+                                <small class="text-muted">${item.quantity} × ${item.price.toLocaleString()} ₽</small>
+                            </div>
+                        </div>
+                        <strong>${itemTotal.toLocaleString()} ₽</strong>
+                    </div>
+                `;
+            });
+
+            checkoutItems.innerHTML = html;
+            subtotal.textContent = total.toLocaleString() + ' ₽';
+            totalPrice.textContent = total.toLocaleString() + ' ₽';
+        }
+
+        function processOrder() {
+            const form = document.getElementById('checkoutForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const order = {
+                id: Date.now(),
+                user: authService.currentUser,
+                items: cartService.getItems(),
+                total: cartService.getTotalPrice(),
+                delivery: {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    comment: document.getElementById('comment').value
+                },
+                paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            // Сохраняем заказ
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            // Очищаем корзину
+            cartService.clearCart();
+
+            // Показываем подтверждение
+            alert('Заказ успешно оформлен! Номер вашего заказа: ' + order.id);
+            window.location.href = 'index.html';
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCheckoutItems();
+            authService.updateUI();
+        });
+    </script>
+</body>
+</html>
